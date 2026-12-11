@@ -1,0 +1,2 @@
+id,text,expected_label,category,prediction,correct
+14,Курьер привез заказ но внутри нет пиццы,order,edge,delivery,False

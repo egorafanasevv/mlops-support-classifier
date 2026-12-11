@@ -1,0 +1,5 @@
+id,text,expected_label,category,prediction,correct
+3,Хочу узнать местоположение курьера,delivery,normal,order,False
+10,Курер апаздывает,delivery,edge,order,False
+12,Денги списались дважды,payment,edge,order,False
+14,Курьер привез заказ но внутри нет пиццы,order,edge,delivery,False

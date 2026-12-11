@@ -1,0 +1,19 @@
+id,text,expected_label,category,prediction,correct
+1,Курьер задерживается и я долго жду,delivery,normal,delivery,True
+2,Мой заказ еще не приехал,delivery,normal,delivery,True
+3,Хочу узнать местоположение курьера,delivery,normal,delivery,True
+4,Не могу провести оплату картой,payment,normal,payment,True
+5,Мне два раза списали стоимость покупки,payment,normal,payment,True
+6,Когда поступит возврат на карту,payment,normal,payment,True
+7,Мне забыли положить картошку,order,normal,order,True
+8,Привезли продукты плохого качества,order,normal,order,True
+9,Вместо моего блюда положили другое,order,normal,order,True
+10,Курер апаздывает,delivery,edge,delivery,True
+11,Заказ оплачен но курьер так и не приехал,delivery,edge,delivery,True
+12,Денги списались дважды,payment,edge,payment,True
+13,Заказ отменили а деньги не вернули,payment,edge,payment,True
+14,Курьер привез заказ но внутри нет пиццы,order,edge,delivery,False
+15,Еда халодная и невкусная,order,edge,order,True
+16,,invalid,invalid,invalid,True
+17,   ,invalid,invalid,invalid,True
+18,123456789,invalid,invalid,invalid,True

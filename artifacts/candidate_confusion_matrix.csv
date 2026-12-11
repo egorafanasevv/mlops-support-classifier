@@ -1,0 +1,4 @@
+,delivery,payment,order
+delivery,5,0,0
+payment,0,5,0
+order,1,0,4
