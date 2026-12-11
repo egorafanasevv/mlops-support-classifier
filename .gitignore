@@ -24,3 +24,6 @@ airflow_home/
 
 # Local models
 models/
+
+# Pipeline local runs
+pipeline_runs/

@@ -7,20 +7,23 @@ import pandas as pd
 from sklearn.metrics import accuracy_score, f1_score, confusion_matrix
 
 from validation import validate_text
+from quality_gate import ACCURACY_THRESHOLD, passes_gate
 
 
-ACCURACY_THRESHOLD = 0.8
 LABELS = ["delivery", "payment", "order"]
 
 
-def evaluate_model(model_name):
+def evaluate_model(
+    model_name,
+    model_dir="models",
+    artifacts_dir="artifacts"
+):
     #загружаем модель и проверочные данные
-    model = joblib.load(f"models/{model_name}.pkl")
+    model = joblib.load(Path(model_dir) / f"{model_name}.pkl")
     df = pd.read_csv("eval/eval.csv", keep_default_na=False)
 
     predictions = []
 
-    #получаем предсказание для каждого обращения
     for text in df["text"]:
         try:
             text = validate_text(text)
@@ -38,7 +41,7 @@ def evaluate_model(model_name):
     valid = df[df["category"] != "invalid"]
     invalid = df[df["category"] == "invalid"]
 
-    #метрики качества
+    #метрики
     accuracy = accuracy_score(
         valid["expected_label"],
         valid["prediction"]
@@ -52,17 +55,17 @@ def evaluate_model(model_name):
         zero_division=0
     )
 
-    #обработка невалидных запросов
     invalid_rejected = int(
         (invalid["prediction"] == "invalid").sum()
     )
 
     invalid_total = len(invalid)
 
-    passed = (
-        accuracy >= ACCURACY_THRESHOLD
-        and invalid_total > 0
-        and invalid_rejected == invalid_total
+    #quality gate
+    passed = passes_gate(
+        accuracy,
+        invalid_rejected,
+        invalid_total
     )
 
     #матрица ошибок
@@ -78,25 +81,24 @@ def evaluate_model(model_name):
         columns=LABELS
     )
 
-    #неправильные предсказания
     errors = df[~df["correct"]]
 
-    #папка для результатов оценки
-    Path("artifacts").mkdir(exist_ok=True)
+    #папка для результатов
+    artifacts_dir = Path(artifacts_dir)
+    artifacts_dir.mkdir(parents=True, exist_ok=True)
 
-    #сохраняем результаты в файлы
     df.to_csv(
-        f"artifacts/{model_name}_predictions.csv",
+        artifacts_dir / f"{model_name}_predictions.csv",
         index=False
     )
 
     errors.to_csv(
-        f"artifacts/{model_name}_errors.csv",
+        artifacts_dir / f"{model_name}_errors.csv",
         index=False
     )
 
     matrix_df.to_csv(
-        f"artifacts/{model_name}_confusion_matrix.csv"
+        artifacts_dir / f"{model_name}_confusion_matrix.csv"
     )
 
     print(f"\n===== {model_name.upper()} =====")
@@ -115,7 +117,6 @@ def evaluate_model(model_name):
 
     print("\nQuality gate:", "PASSED" if passed else "FAILED")
 
-    #возвращаем метрики 
     return {
         "accuracy": float(accuracy),
         "f1_macro": float(f1),

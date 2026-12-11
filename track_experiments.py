@@ -30,7 +30,14 @@ def file_hash(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def track_experiments():
+def track_experiments(
+    model_dir="models",
+    artifacts_dir="artifacts",
+    train=True
+):
+    model_dir = Path(model_dir)
+    artifacts_dir = Path(artifacts_dir)
+    artifacts_dir.mkdir(parents=True, exist_ok=True)
     #подключаемся к MLflow
     mlflow.set_tracking_uri(TRACKING_URI)
     experiment = mlflow.set_experiment(EXPERIMENT_NAME)
@@ -42,15 +49,21 @@ def track_experiments():
     ).strip()
 
     #обучаем модели заново 
-    train_models()
+    if train:
+        train_models(model_dir)
 
     results = {}
 
     for model_name in ["baseline", "candidate"]:
         with mlflow.start_run(run_name=model_name) as run:
 
-            model = joblib.load(f"models/{model_name}.pkl")
-            metrics = evaluate_model(model_name)
+            model = joblib.load(model_dir / f"{model_name}.pkl")
+
+            metrics = evaluate_model(
+                model_name,
+                model_dir,
+                artifacts_dir
+            )
 
             vectorizer = model.named_steps["vectorizer"]
             classifier = model.named_steps["classifier"]
@@ -100,7 +113,7 @@ def track_experiments():
                 "confusion_matrix"
             ]:
                 mlflow.log_artifact(
-                    f"artifacts/{model_name}_{suffix}.csv",
+                    str(artifacts_dir / f"{model_name}_{suffix}.csv"),
                     artifact_path="evaluation"
                 )
 
@@ -144,34 +157,6 @@ def track_experiments():
 
             print(f"\nRun ID: {run.info.run_id}")
 
-    candidate = results["candidate"]
-
-    if candidate["metrics"]["passed"]:
-        registered_model = mlflow.register_model(
-            model_uri=candidate["model_uri"],
-            name=MODEL_NAME
-        )
-
-        candidate["registry_version"] = registered_model.version
-
-        model_uri = (
-            f"models:/{MODEL_NAME}/{registered_model.version}"
-        )
-
-        loaded_model = mlflow.sklearn.load_model(model_uri)
-
-        prediction = predict_label(
-            loaded_model,
-            "Курьер опаздывает"
-        )
-
-        print("\nМодель успешно зарегистрирована")
-        print("Название:", MODEL_NAME)
-        print("Версия:", registered_model.version)
-        print("Проверочное предсказание:", prediction)
-
-    else:
-        print("Выпуск candidate заблокирован")
 
     #сохраняем идентификаторы экспериментов
     summary = {
@@ -181,8 +166,10 @@ def track_experiments():
         "runs": results
     }
 
-    with open("artifacts/mlflow_runs.json", "w") as file:
+    with open(artifacts_dir / "mlflow_runs.json", "w") as file:
         json.dump(summary, file, indent=4)
+
+    return summary
 
 
 if __name__ == "__main__":
