@@ -27,3 +27,7 @@ models/
 
 # Pipeline local runs
 pipeline_runs/
+
+# Airflow virtual environment
+.venv-airflow/
+
