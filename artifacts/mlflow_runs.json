@@ -1,0 +1,30 @@
+{
+    "experiment_name": "support-classifier",
+    "experiment_id": "1",
+    "git_commit": "46c321ba531b4eb5c3e0ac6fbd3cba61175fd893",
+    "runs": {
+        "baseline": {
+            "run_id": "c57e0fd3701d4e2080293e6d4a655b42",
+            "model_uri": "runs:/c57e0fd3701d4e2080293e6d4a655b42/model",
+            "metrics": {
+                "accuracy": 0.7333333333333333,
+                "f1_macro": 0.7407407407407406,
+                "invalid_rejected": 3,
+                "invalid_total": 3,
+                "passed": false
+            }
+        },
+        "candidate": {
+            "run_id": "c9471dd9ec18402eb8a3462ab7e54ef7",
+            "model_uri": "runs:/c9471dd9ec18402eb8a3462ab7e54ef7/model",
+            "metrics": {
+                "accuracy": 0.9333333333333333,
+                "f1_macro": 0.9326599326599326,
+                "invalid_rejected": 3,
+                "invalid_total": 3,
+                "passed": true
+            },
+            "registry_version": "1"
+        }
+    }
+}
