@@ -1,0 +1,16 @@
+{
+    "model": "candidate",
+    "registered_model": "support-classifier",
+    "registry_version": "3",
+    "model_uri": "models:/support-classifier/3",
+    "run_id": "6732090176c648a4b7ff25c72bd4a081",
+    "git_commit": "b88cf76a63c80017d3a33a17ed74f69538419860",
+    "metrics": {
+        "accuracy": 0.9333333333333333,
+        "f1_macro": 0.9326599326599326,
+        "invalid_rejected": 3,
+        "invalid_total": 3,
+        "passed": true
+    },
+    "smoke_test": "delivery"
+}
