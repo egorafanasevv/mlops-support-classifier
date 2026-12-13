@@ -31,3 +31,5 @@ pipeline_runs/
 # Airflow virtual environment
 .venv-airflow/
 
+# Service logs
+logs/
