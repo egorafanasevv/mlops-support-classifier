@@ -1,0 +1,14 @@
+{
+    "model_versions": [
+        "3"
+    ],
+    "total_requests": 5,
+    "successful_requests": 3,
+    "invalid_requests": 2,
+    "server_errors": 0,
+    "error_rate": 0.4,
+    "server_error_rate": 0.0,
+    "mean_latency_ms": 4.619,
+    "max_latency_ms": 13.989,
+    "mean_inference_ms": 3.285
+}
